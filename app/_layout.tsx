@@ -21,6 +21,12 @@ export default function RootLayout() {
   <Stack.Screen name="worker" />
   <Stack.Screen name="manager" />
   <Stack.Screen name="hr" />
+  <Stack.Screen name="chairperson" />
+  <Stack.Screen name="treasurer" />
+  <Stack.Screen name="coordinator" />
+  <Stack.Screen name="lac_convener" />
+  <Stack.Screen name="registrar" />
+  <Stack.Screen name="regional_coordinator" />
 </Stack>
 
       <StatusBar style="auto" />

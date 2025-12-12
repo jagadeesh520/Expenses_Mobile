@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -9,27 +10,28 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { API_ENDPOINTS } from "@/constants/api";
 
 export default function CashierLogin() {
   const router = useRouter();
 
-  const [email, setEmail] = useState("cashier@system.com");
-  const [password, setPassword] = useState("Cashier@123");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      Alert.alert("Error", "Please enter email & password");
+    if (!username || !password) {
+      Alert.alert("Error", "Please enter username & password");
       return;
     }
 
     setLoading(true);
 
     try {
-      const response = await fetch("http://192.168.0.100:5000/api/auth/login", {
+      const response = await fetch(API_ENDPOINTS.AUTH.LOGIN, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ username, password }),
       });
 
       const data = await response.json();
@@ -40,8 +42,17 @@ export default function CashierLogin() {
         return;
       }
 
-      Alert.alert("Success", "Cashier Logged In");
-      router.push("/cashier/cashier-dashboard");
+      if (data.user.role !== "cashier") {
+        Alert.alert("Access Denied", "Only Cashier can login here");
+        return;
+      }
+
+      await AsyncStorage.setItem("token", data.token);
+      await AsyncStorage.setItem("role", data.user.role);
+      await AsyncStorage.setItem("region", data.user.region);
+      await AsyncStorage.setItem("userData", JSON.stringify(data.user));
+
+      router.replace("/cashier/cashier-dashboard");
 
     } catch (err) {
       setLoading(false);
@@ -56,10 +67,11 @@ export default function CashierLogin() {
 
         <TextInput
           style={styles.input}
-          placeholder="Enter Email"
+          placeholder="Enter Username"
           placeholderTextColor="#888"
-          value={email}
-          onChangeText={setEmail}
+          value={username}
+          onChangeText={setUsername}
+          autoCapitalize="none"
         />
 
         <TextInput

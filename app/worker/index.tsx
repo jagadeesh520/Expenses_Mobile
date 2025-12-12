@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -9,27 +10,28 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { API_ENDPOINTS } from "@/constants/api";
 
 export default function WorkerLogin() {
   const router = useRouter();
 
-  const [email, setEmail] = useState("worker@system.com");
-  const [password, setPassword] = useState("Worker@123");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      Alert.alert("Error", "Email & password required");
+    if (!username || !password) {
+      Alert.alert("Error", "Username & password required");
       return;
     }
 
     setLoading(true);
 
     try {
-      const response = await fetch("http://192.168.0.100:5000/api/auth/login", {
+      const response = await fetch(API_ENDPOINTS.AUTH.LOGIN, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ username, password }),
       });
 
       const data = await response.json();
@@ -39,6 +41,16 @@ export default function WorkerLogin() {
         Alert.alert("Login Failed", data.message || "Invalid credentials");
         return;
       }
+
+      if (data.user.role !== "worker") {
+        Alert.alert("Access Denied", "Only Worker can login here");
+        return;
+      }
+
+      await AsyncStorage.setItem("token", data.token);
+      await AsyncStorage.setItem("role", data.user.role);
+      await AsyncStorage.setItem("region", data.user.region);
+      await AsyncStorage.setItem("userData", JSON.stringify(data.user));
 
       router.replace("/worker/worker-dashboard");
 
@@ -56,10 +68,11 @@ export default function WorkerLogin() {
 
         <TextInput
           style={styles.input}
-          placeholder="Worker Email"
-          value={email}
-          onChangeText={setEmail}
+          placeholder="Username"
+          value={username}
+          onChangeText={setUsername}
           placeholderTextColor="#888"
+          autoCapitalize="none"
         />
 
         <TextInput

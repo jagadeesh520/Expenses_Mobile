@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { API_ENDPOINTS, API_URL } from "@/constants/api";
 
 export default function WorkerAddRequest() {
   const [title, setTitle] = useState("");
@@ -16,8 +17,6 @@ export default function WorkerAddRequest() {
   const [description, setDescription] = useState("");
   const [image, setImage] = useState<any>(null);
   const [loading, setLoading] = useState(false);
-
-  const BASE_URL = "http://192.168.0.100:5000";
 
   /** 📸 Pick Image */
   const pickImage = async () => {
@@ -57,7 +56,7 @@ export default function WorkerAddRequest() {
         type: image.mimeType,
       } as any);
 
-      const r = await fetch(`${BASE_URL}/api/worker/request`, {
+      const r = await fetch(API_ENDPOINTS.WORKER.REQUEST, {
         method: "POST",
         body: form,
       });
