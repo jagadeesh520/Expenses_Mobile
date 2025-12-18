@@ -1,5 +1,5 @@
 // API Configuration
-export const API_URL = "http://10.47.12.204:5000";
+export const API_URL = "https://api.sjtechsol.com";
 
 // API Endpoints
 export const API_ENDPOINTS = {
